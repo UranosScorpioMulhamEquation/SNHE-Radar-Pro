@@ -579,7 +579,7 @@ button[data-testid="stBaseButton-primary"]:hover{
 }
 </style>
 """
-
+st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 # ==================== نموذج المدينة وتحميل البيانات الجغرافية ====================
 @dataclass
 class City:
