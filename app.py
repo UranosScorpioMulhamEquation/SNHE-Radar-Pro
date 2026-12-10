@@ -65,113 +65,223 @@ st.set_page_config(
 )
 
 CUSTOM_CSS = """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600;700&display=swap');
-html, body, [class*="css"], .stApp {
-    direction: rtl;
-    text-align: right;
-    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-    background-color: #060914;
-    color: #FFFFFF;
-}
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap');
 
-/* عناوين الحقول والنصوص في الشاشة الرئيسية */
-.stApp label,
-.stApp [data-testid="stWidgetLabel"] p,
-.stApp [data-testid="stWidgetLabel"] span,
-.stApp [data-testid="stCaptionContainer"],
-.stApp .stMarkdown p {
-    color: #FFFFFF !important;
-    font-weight: 600;
-}
+    :root {
+        --font-main: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-title: 'Amiri', Georgia, serif;
+        --bg-space: #070A11;
+        --card-bg: rgba(18, 26, 44, 0.7);
+        --card-border: rgba(229, 184, 105, 0.22);
+        --gold-glow: #F59E0B;
+        --starlight-gold: #E5B869;
+        --text-primary: #FFFFFF;
+        --text-secondary: #FFFFFF;
+        --accent-blue: #38BDF8;
+    }
 
-/* التبويبات (st.tabs) في الشاشة الرئيسية */
-.stApp [data-baseweb="tab-list"] button,
-.stApp [data-baseweb="tab"] p,
-.stApp [data-baseweb="tab"] span,
-.stApp [data-baseweb="tab"] div {
-    color: #E8EEF9 !important;
-    font-weight: 700;
-}
+    html, body, .stApp, [data-testid="stAppViewContainer"] {
+        direction: rtl !important;
+        text-align: right !important;
+        font-family: var(--font-main) !important;
+        background-color: var(--bg-space) !important;
+        background-image:
+            radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+            radial-gradient(circle at 10% 90%, rgba(245, 158, 11, 0.06) 0%, transparent 40%),
+            linear-gradient(180deg, #070A11 0%, #0F172A 100%) !important;
+        color: #FFFFFF !important;
+    }
 
-/* وضوح النص داخل حقول الإدخال والقوائم المنسدلة الفاتحة */
-.stApp input,
-.stApp textarea,
-.stApp [data-baseweb="select"] span,
-.stApp [data-baseweb="select"] div {
-    color: #0F172A !important;
-}
+    [data-testid="stHeader"] { background: transparent !important; }
+    div[data-testid="stHorizontalBlock"] { gap: 1.2rem !important; }
 
-/* القائمة الجانبية */
-[data-testid="stSidebar"] {
-    background-color: #0A0F20;
-    border-left: 1px solid #E8EEF9;
-}
-[data-testid="stSidebar"] label,
-[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
-[data-testid="stSidebar"] [data-testid="stWidgetLabel"] span,
-[data-testid="stSidebar"] .stRadio label p,
-[data-testid="stSidebar"] .stRadio label span,
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
-[data-testid="stSidebar"] .stMarkdown p {
-    color: #FFFFFF !important;
-    font-weight: 600;
-}
-[data-testid="stSidebar"] input,
-[data-testid="stSidebar"] textarea,
-[data-testid="stSidebar"] [data-baseweb="select"] span,
-[data-testid="stSidebar"] [data-baseweb="select"] div {
-    color: #0F172A !important;
-}
+    /* ضمان وضوح النصوص العامة وعناوين الحقول والنصوص التوضيحية باللون الأبيض الناصع */
+    [data-testid="stMarkdownContainer"],
+    [data-testid="stMarkdownContainer"] p,
+    [data-testid="stMarkdownContainer"] li,
+    [data-testid="stMarkdownContainer"] span,
+    [data-testid="stWidgetLabel"],
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stWidgetLabel"] label,
+    [data-testid="stCaptionContainer"],
+    [data-testid="stCaptionContainer"] p,
+    .stCaption,
+    [data-testid="stRadio"] label,
+    [data-testid="stCheckbox"] label,
+    [data-testid="stExpander"] summary,
+    [data-testid="stExpander"] summary p,
+    button[data-baseweb="tab"] {
+        color: #FFFFFF !important;
+    }
 
-/* الأزرار الثانوية وأزرار التحميل في الشاشة الرئيسية */
-.stApp .stButton > button:not([kind="primary"]),
-.stApp .stDownloadButton > button {
-    background-color: #162038 !important;
-    color: #FFFFFF !important;
-    border: 1px solid #3B4E7A !important;
-    font-weight: 700 !important;
-    border-radius: 10px !important;
-}
-.stApp .stButton > button:not([kind="primary"]):hover,
-.stApp .stDownloadButton > button:hover {
-    background-color: #223154 !important;
-    color: #FFFFFF !important;
-    border-color: #64748B !important;
-}
+    .astro-banner {
+        position: relative;
+        background: linear-gradient(135deg, rgba(23, 33, 56, 0.85) 0%, rgba(13, 19, 33, 0.95) 100%);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--card-border);
+        border-radius: 18px;
+        padding: 26px 32px;
+        margin-bottom: 24px;
+        box-shadow: 0 12px 35px -5px rgba(0, 0, 0, 0.5), 0 0 25px rgba(229, 184, 105, 0.08);
+        overflow: hidden;
+    }
 
-/* الأزرار الأساسية (Primary) */
-.stButton > button[kind="primary"] {
-    background-color: #F5B942;
-    color: #140E00;
-    font-weight: 800;
-    border: none;
-    border-radius: 10px;
-}
-.stButton > button[kind="primary"]:hover {
-    background-color: #FBD38D;
-    color: #140E00;
-}
+    .astro-banner h1 {
+        font-family: var(--font-title) !important;
+        font-size: 32px !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+        background: linear-gradient(135deg, #FFFFFF 10%, var(--starlight-gold) 60%, #F59E0B 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
 
-.kuiper-card {
-    background: #0E1426;
-    border: 1px solid #1F2A48;
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin-bottom: 10px;
-}
-.kuiper-hero {
-    background: #0B1020;
-    border: 1px solid #1F2A48;
-    border-radius: 14px;
-    padding: 18px 22px;
-    margin-bottom: 16px;
-}
-.kuiper-kpi-label { font-size: 12px; color: #94A3B8; }
-.kuiper-kpi-val { font-size: 20px; font-weight: 800; color: #FFFFFF; margin-top: 4px; }
-</style>
-"""
+    .astro-banner p {
+        color: #FFFFFF !important;
+        font-size: 14.5px !important;
+        margin: 8px 0 0 0 !important;
+        line-height: 1.7;
+    }
 
+    div[data-testid="stMetric"] {
+        background: var(--card-bg) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 14px !important;
+        padding: 16px 22px !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    div[data-testid="stMetric"] label,
+    div[data-testid="stMetric"] [data-testid="stMetricLabel"],
+    div[data-testid="stMetric"] [data-testid="stMetricLabel"] p {
+        color: #FFFFFF !important;
+        font-size: 13.5px !important;
+    }
+
+    div[data-testid="stMetric"] [data-testid="stMetricValue"] {
+        color: #FFFFFF !important;
+        font-size: 26px !important;
+        font-weight: 700 !important;
+    }
+
+    div[data-baseweb="input"],
+    div[data-baseweb="base-input"],
+    div[data-baseweb="select"] > div {
+        background: rgba(13, 19, 33, 0.85) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-radius: 10px !important;
+        color: #FFFFFF !important;
+    }
+
+    .stTextInput input, .stNumberInput input, .stDateInput input {
+        border: none !important;
+        background: transparent !important;
+        color: #FFFFFF !important;
+        font-family: var(--font-main) !important;
+        padding: 8px 12px !important;
+        direction: rtl !important;
+        text-align: right !important;
+    }
+
+    .stTextInput input::placeholder,
+    .stNumberInput input::placeholder,
+    .stDateInput input::placeholder {
+        color: rgba(255, 255, 255, 0.85) !important;
+        opacity: 1 !important;
+    }
+
+    div[data-baseweb="select"] input {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        color: #FFFFFF !important;
+    }
+
+    div[data-baseweb="select"] div,
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] [data-testid="stMarkdownContainer"] p {
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+        text-align: right !important;
+    }
+
+    div[data-baseweb="select"] svg { fill: #FFFFFF !important; }
+
+    .stButton > button,
+    .stButton > button p,
+    .stButton > button span {
+        background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+        color: #070A11 !important;
+        font-weight: 700 !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 10px 26px !important;
+    }
+
+    section[data-testid="stSidebar"] {
+        background: rgba(9, 14, 25, 0.92) !important;
+        border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+        direction: rtl !important;
+        text-align: right !important;
+        color: #FFFFFF !important;
+    }
+
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3 {
+        color: #FFFFFF !important;
+    }
+
+    .year-card {
+        background: rgba(18, 26, 44, 0.82);
+        border: 1px solid rgba(229, 184, 105, 0.25);
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-bottom: 12px;
+        color: #FFFFFF !important;
+    }
+    .year-card-good { border-right: 4px solid #10B981; }
+    .year-card-bad { border-right: 4px solid #EF4444; }
+    .cutter-badge {
+        display: inline-block;
+        background: rgba(190, 18, 60, 0.22);
+        border: 1px solid rgba(244, 63, 94, 0.45);
+        color: #FDA4AF;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        margin-left: 6px;
+        margin-bottom: 4px;
+    }
+
+    .mundane-box {
+        background: linear-gradient(135deg, rgba(16, 28, 48, 0.92) 0%, rgba(12, 20, 36, 0.96) 100%);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin: 14px 0 18px 0;
+        color: #FFFFFF !important;
+    }
+    .mundane-item {
+        background: rgba(7, 10, 17, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        color: #FFFFFF !important;
+    }
+
+    @media print {
+        section[data-testid="stSidebar"], .stButton, .stDownloadButton { display: none !important; }
+    }
+    </style>
+    """
 
 # ==================== نموذج المدينة وتحميل البيانات الجغرافية ====================
 @dataclass
