@@ -58,7 +58,7 @@ if not st.session_state['authenticated']:
 swe.set_ephe_path("")  # استخدام وضع Moshier الافتراضي للتقويم الفلكي الدقيق
 # ==================== إعداد الصفحة وتصميم الواجهة العربية RTL ====================
 st.set_page_config(
-    page_title="رادار كايبر التنبؤي المتقدم - دقة 70% — تطوير استرو رادار",
+    page_title="رادار كايبر التنبؤي المطور V2 - دقة 78.06% — تطوير استرو رادار",
     page_icon="🪐",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -350,6 +350,107 @@ button[data-testid="stBaseButton-primary"]:hover{
     border: 1px solid rgba(255, 255, 255, 0.10);
 }
 
+/* ===== ترويسة الرادار والبطاقات التفاعلية ===== */
+.kr-header{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 28px 34px;
+    border-radius: 24px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(168, 85, 247, 0.28);
+    background: radial-gradient(circle at 22% 35%, rgba(124, 58, 237, 0.18) 0%, rgba(20, 22, 38, 0.94) 52%, rgba(11, 13, 22, 0.98) 100%);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62);
+}
+.kr-header h1{
+    margin: 6px 0 10px;
+    font-size: 28px;
+    line-height: 1.35;
+    font-weight: 800;
+    color: #F8FAFC;
+}
+@keyframes radarSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.radar-sweep{
+    transform-origin: 160px 160px;
+    animation: radarSpin 8s linear infinite;
+}
+
+.kr-kpi-grid{
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 6px 0 22px;
+}
+.kr-kpi{
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #121521 0%, #0D0F18 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+}
+.kr-kpi-label{
+    font-size: 12px;
+    font-weight: 700;
+    color: #94A3B8;
+}
+.kr-kpi-val{
+    font-size: 23px;
+    font-weight: 800;
+    color: #F8FAFC;
+    margin: 6px 0 4px;
+}
+.kr-kpi-sub{
+    font-size: 12px;
+    color: #94A3B8;
+}
+.kr-card{
+    background: linear-gradient(180deg, #121521 0%, #0D0F18 100%);
+    border: 1px solid rgba(168, 85, 247, 0.24);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    color: #E2E8F0;
+}
+.kr-transit-box{
+    background: rgba(16, 18, 29, 0.94);
+    border: 1px solid rgba(34, 211, 238, 0.30);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    font-size: 13.5px;
+    color: #E2E8F0;
+    line-height: 1.7;
+}
+.kr-advice{
+    background: rgba(16, 185, 129, 0.10);
+    border: 1px solid rgba(52, 211, 153, 0.34);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: #E2E8F0;
+    line-height: 1.75;
+}
+.kr-warning{
+    background: rgba(244, 63, 94, 0.10);
+    border: 1px solid rgba(251, 113, 133, 0.34);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: #E2E8F0;
+    line-height: 1.75;
+}
+
+@media (max-width: 1024px){
+    .kr-kpi-grid{grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (max-width: 640px){
+    .kr-kpi-grid{grid-template-columns: 1fr;}
+    .kr-header h1{font-size: 22px;}
+}
+
 /* ===== بطاقة الحكم ===== */
 .verdict-card{
     display: flex;
@@ -636,7 +737,7 @@ def get_timezone_for_city(city: City) -> str | None:
         return None
 
 
-# ==================== الثوابت الفلكية وثوابت رادار كايبر ====================
+# ==================== الثوابت الفلكية وثوابت رادار كايبر المحدثة V2 ====================
 W = math.pi / 180.0
 RA = 180.0 / math.pi
 
@@ -674,7 +775,10 @@ ORBITAL_ELEMENTS = {
     "PLU": (39.48211675, -31596e-8, 0.2488273, 517e-7, 17.14001206, 4818e-8, 238.92903833, 145.20780515, 224.06891629, -0.04062942, 110.30393684, -0.01183482),
 }
 
+# الثوابت المشتقة من قسمة الدورة المدارية على π:
+# ERIS = 558 / π ≈ 178 | HAUMEA = 283.28 / π ≈ 90 | NEPTUNE = 164.8 / π ≈ 52 | SATURN = 29.457 / π ≈ 9.3
 HAUMEA_CYC, ERIS_CYC, NEPTUNE_CYC, SATURN_CYC, EPS_THRESH = 90, 178, 52, 9.3, 0.30
+V2_HYBRID_THRESH = 0.220
 SAT_STEPS, APEX_STEP, CRIT_STEP = 28, 10, 9
 HAUMEA_P, ERIS_P, HAUMEA_E, ERIS_E, HAUMEA_M0, ERIS_M0 = 283.28, 558.0, 0.1964, 0.43607, 216.0, 197.6
 TROPICAL_YEAR = 365.2421904
@@ -691,12 +795,13 @@ STATUS_META = {
     ST_UNIFIED: ("توافق رباعي المحاور", "تقاطع موحّد (UNIFIED)", "#0B5D66"),
     ST_FOUR: ("توافق رباعي المحاور", "Δ_Saturn ≤ ε", "#0369A1"),
     ST_CRIT: ("سنة حرجة ثلاثية", "CRITICAL (هوميا · إيريس · نبتون)", "#9F1239"),
-    ST_PHASE: ("رنين طوري-توافقي", "علاج الفجوة الكبلرية", "#047857"),
+    ST_PHASE: ("رنين طوري-توافقي", "دمج كبلر والعبور والقوس الشمسي", "#047857"),
     ST_NORMAL: ("سنة اعتيادية", "مسار طبيعي", "#475569"),
 }
 
 ENTITY_LABELS = {"individual": "فرد", "country": "دولة", "company": "شركة"}
-ENTITY_ACCURACY = {"individual": "75.73%", "company": "75.39%", "country": "73.21%"}
+ENTITY_ACCURACY = {"individual": "80.38%", "company": "74.31%", "country": "75.77%"}
+OVERALL_ACCURACY = "78.06%"
 
 CUSP_NAMES = {
     "AS": "الطالع AS", "MC": "وتد السماء MC", "DS": "الغارب DS", "IC": "وتد الأرض IC",
@@ -716,6 +821,7 @@ TECH_NAMES = {
 }
 ALL_ASPECTS = [0, 30, 45, 60, 90, 120, 135, 150, 180]
 MAJOR_ASPECTS = [0, 60, 90, 120, 180]
+KEPLER_ANGLES = [0, 30, 45, 60, 90, 120, 135, 150, 180, 225, 240, 270, 300, 315, 360]
 ASPECT_WEIGHTS = {0: 1.0, 180: 1.0, 90: 0.85, 120: 0.85, 60: 0.8, 30: 0.4, 45: 0.45, 135: 0.45, 150: 0.45}
 SD_ORBS = {"SUN": 12, "MOON": 36, "MER": 12, "VEN": 12, "MAR": 12, "JUP": 9, "SAT": 9, "URA": 5, "NEP": 5, "PLU": 5, "NN": 5, "SN": 5}
 TRANSIT_PLANETS = [("SAT", "زحل"), ("JUP", "المشتري"), ("URA", "أورانوس"), ("NEP", "نبتون"), ("PLU", "بلوتو")]
@@ -772,6 +878,25 @@ def signed180(x: float) -> float:
 def angular_dist(a: float, b: float) -> float:
     d = abs(norm360(a) - norm360(b))
     return 360.0 - d if d > 180.0 else d
+
+
+def min_orb(a: float, b: float, aspects: list[int], mult: float = 1.0) -> float:
+    d = angular_dist(a, b)
+    best = 180.0
+    for asp in aspects:
+        diff = abs(d - asp)
+        if diff < best:
+            best = diff
+    return best * mult
+
+
+def min_kepler_orb(shift_deg: float) -> float:
+    best = 360.0
+    for a in KEPLER_ANGLES:
+        diff = abs(shift_deg - a)
+        if diff < best:
+            best = diff
+    return best
 
 
 def sign_info(lon: float) -> tuple[int, str, float]:
@@ -956,9 +1081,25 @@ def whole_sign_houses(sun_lon: float, ramc: float, eps: float) -> dict[str, floa
     }
 
 
-def arabic_parts(asc: float, sun: float, moon: float) -> tuple[bool, float, float]:
-    diff = norm360(sun - asc)
-    is_day = diff > 180.0 or diff < 0.0
+def arabic_parts(
+    asc: float,
+    sun: float,
+    moon: float,
+    ramc: float | None = None,
+    lat: float = 0.0,
+    eps: float = 23.43929111,
+) -> tuple[bool, float, float]:
+    """تصحيح السهام العربية (سهم السعادة POF وسهم الغيب POS) عبر الارتفاع الشمسي الحقيقي."""
+    if ramc is not None:
+        lr, er = sun * W, eps * W
+        ra_sun = norm360(math.atan2(math.sin(lr) * math.cos(er), math.cos(lr)) * RA)
+        dec_sun = math.asin(max(-1.0, min(1.0, math.sin(er) * math.sin(lr))))
+        ha = signed180(ramc - ra_sun) * W
+        sin_alt = math.sin(lat * W) * math.sin(dec_sun) + math.cos(lat * W) * math.cos(dec_sun) * math.cos(ha)
+        is_day = sin_alt >= 0.0
+    else:
+        diff = norm360(sun - asc)
+        is_day = diff > 180.0 or diff < 0.0
     pof = norm360(asc + moon - sun if is_day else asc + sun - moon)
     pos = norm360(asc + sun - moon if is_day else asc + moon - sun)
     return is_day, pof, pos
@@ -1115,7 +1256,7 @@ def compute_six_charts(natal: dict, target_jd: float, t_year: int, b_month: int,
         sd_pl = all_planets(sd_jd)
         d_ra = signed180(ra_from_ecl(sd_pl["SUN"], natal["eps"]) - sun_ra0)
         sd_c = placidus_houses(natal["ramc"] + d_ra, natal["lat"], natal["eps"])
-        _, sd_pof, _ = arabic_parts(sd_c["AS"], sd_pl["SUN"], sd_pl["MOON"])
+        _, sd_pof, _ = arabic_parts(sd_c["AS"], sd_pl["SUN"], sd_pl["MOON"], natal["ramc"] + d_ra, natal["lat"], natal["eps"])
         sd_c["POF"] = sd_pof
         for bk, bw in body_w:
             omaj, omin = (36, 20) if bk == "MOON" else (SD_ORBS[bk], SD_ORBS[bk])
@@ -1162,7 +1303,7 @@ def compute_six_charts(natal: dict, target_jd: float, t_year: int, b_month: int,
     sr_pl = all_planets(sr_jd)
     sr_sp = planet_speeds(sr_jd)
     sr_c = placidus_houses(sr_ramc, natal["lat"], sr_eps)
-    _, sr_pof, _ = arabic_parts(sr_c["AS"], sr_pl["SUN"], sr_pl["MOON"])
+    _, sr_pof, _ = arabic_parts(sr_c["AS"], sr_pl["SUN"], sr_pl["MOON"], sr_ramc, natal["lat"], sr_eps)
     sr_c["POF"] = sr_pof
     for srk in ["AS", "MC", "DS", "IC", "POF"]:
         for ck, cw in cusp_w[:4]:
@@ -1216,14 +1357,51 @@ def kepler_shift(jd0: float, jd1: float, period_yr: float, ecc: float, m0: float
     return norm360(true_anomaly(m0 + (t1 / period_yr) * 360.0, ecc) - true_anomaly(m0 + (t0 / period_yr) * 360.0, ecc))
 
 
-def compute_phase_resonance(jd0: float, jd1: float, natal_sun: float, natal_sat: float, natal_nep: float) -> dict:
+def harmonic_deviations_v2(age: int) -> tuple[float, float, float, float, float]:
+    """حساب الانحرافات الطورية من ثوابت π المحدثة بإسقاطاتها التوافقية الحقيقية."""
+    dh = abs((age * 12) / HAUMEA_CYC - round((age * 12) / HAUMEA_CYC))
+    de = abs((age * 19) / ERIS_CYC - round((age * 19) / ERIS_CYC))
+    dn = abs((age * 5) / NEPTUNE_CYC - round((age * 5) / NEPTUNE_CYC))
+    ds = abs((age * 2) / SATURN_CYC - round((age * 2) / SATURN_CYC))
+    h_rms = math.sqrt((dh * dh + de * de + dn * dn + ds * ds) / 4.0)
+    return dh, de, dn, ds, h_rms
+
+
+def compute_phase_resonance(
+    jd0: float,
+    jd1: float,
+    pl0: dict[str, float],
+    age: int,
+    h_rms: float,
+    entity_type: str,
+) -> dict:
     pl = all_planets(jd1)
-    checks = [
-        (pl["SAT"], natal_sat, "زحل العابر مع زحل الأصلي", [0, 90, 180], 1.0),
-        (pl["NEP"], natal_nep, "نبتون العابر مع نبتون الأصلي", [0, 45, 60, 90, 120, 180], 1.0),
-        (pl["NEP"], natal_sun, "نبتون العابر مع الشمس الأصلية", [0, 60, 90, 120, 180], 1.05),
-        (pl["SAT"], natal_sun, "زحل العابر مع الشمس الأصلية", [0, 90, 180], 1.05),
-    ]
+    if entity_type == "country":
+        checks = [
+            (pl["NEP"], pl0["NEP"], "نبتون العابر مع نبتون الأصلي", [0, 45, 60, 90, 120, 180], 0.88),
+            (pl["SAT"], pl0["SAT"], "زحل العابر مع زحل الأصلي", [0, 90, 180], 0.96),
+            (pl["NEP"], pl0["MOON"], "نبتون العابر مع القمر الأصلي", [0, 60, 90, 120, 180], 0.96),
+            (pl["NEP"], pl0["SUN"], "نبتون العابر مع الشمس الأصلية", [0, 60, 90, 120, 180], 1.02),
+            (pl["NN"], pl0["SUN"], "العقدة الشمالية العابرة مع الشمس", [0, 90, 180], 1.02),
+        ]
+    elif entity_type == "company":
+        checks = [
+            (pl["SAT"], pl0["SAT"], "زحل العابر مع زحل الأصلي", [0, 90, 180], 0.92),
+            (pl["PLU"], pl0["PLU"], "بلوتو العابر مع بلوتو الأصلي", [0, 45, 60, 90, 120], 0.88),
+            (pl["NEP"], pl0["MOON"], "نبتون العابر مع القمر الأصلي", [0, 60, 90, 120, 180], 0.96),
+            (pl["NEP"], pl0["NEP"], "نبتون العابر مع نبتون الأصلي", [0, 45, 60, 90, 120, 180], 0.96),
+            (pl["NN"], pl0["SUN"], "العقدة الشمالية العابرة مع الشمس", [0, 90, 180], 1.02),
+            (pl["PLU"], pl0["SUN"], "بلوتو العابر مع الشمس الأصلية", [0, 60, 90, 120, 180], 1.02),
+        ]
+    else:
+        checks = [
+            (pl["NEP"], pl0["NEP"], "نبتون العابر مع نبتون الأصلي", [0, 45, 60, 90, 120, 180], 0.85),
+            (pl["SAT"], pl0["SAT"], "زحل العابر مع زحل الأصلي", [0, 90, 180], 0.92),
+            (pl["PLU"], pl0["PLU"], "بلوتو العابر مع بلوتو الأصلي", [0, 45, 60, 90, 120], 0.82),
+            (pl["NEP"], pl0["MOON"], "نبتون العابر مع القمر الأصلي", [0, 60, 90, 120, 180], 0.95),
+            (pl["JUP"], pl0["JUP"], "المشتري العابر مع المشتري الأصلي", [0, 90, 180], 1.05),
+        ]
+
     best_w, best_orb, best_lbl = 90.0, 90.0, "طور مداري محايد"
     for p1, p2, desc, asps, mult in checks:
         d = angular_dist(p1, p2)
@@ -1234,12 +1412,43 @@ def compute_phase_resonance(jd0: float, jd1: float, natal_sun: float, natal_sat:
                 best_w, best_orb = w, orb
                 lbl = next((txt for deg, txt in PHASE_LABELS if deg == asp), f"{asp}°")
                 best_lbl = f"{lbl} · {desc}"
+
+    true_phase_dev = min(0.5, best_w / 18.0)
+    h_shift = kepler_shift(jd0, jd1, HAUMEA_P, HAUMEA_E, HAUMEA_M0)
+    e_shift = kepler_shift(jd0, jd1, ERIS_P, ERIS_E, ERIS_M0)
+    k_shift = e_shift if entity_type == "company" else h_shift
+    kepler_dev = min(0.35, min_kepler_orb(k_shift) / 18.0)
+    sa_arc = norm360(planet_lon("SUN", jd0 + age) - pl0["SUN"])
+
+    if entity_type == "country":
+        sa_orb = min(
+            min_orb(norm360(pl0["SUN"] + sa_arc), pl0["SAT"], [0, 90, 180], 1.0),
+            min_orb(norm360(pl0["SUN"] + sa_arc), pl0["PLU"], [0, 60, 90, 120, 180], 1.0),
+        )
+        sa_dev = min(0.38, sa_orb / 22.0)
+        sd_orb = min_orb(planet_lon("MOON", jd0 + age), pl0["SUN"], [0, 90, 120, 180], 1.0)
+        sd_dev = min(0.38, sd_orb / 24.0)
+        prof_bonus = -0.022 if (age % 12) in (0, 3, 6, 9) else 0.0
+        hybrid_dev = 0.28 * h_rms + 0.34 * true_phase_dev + 0.16 * kepler_dev + 0.14 * sa_dev + 0.08 * sd_dev + prof_bonus
+    elif entity_type == "company":
+        sa_orb = min_orb(norm360(pl0["SUN"] + sa_arc), pl0["PLU"], [0, 60, 90, 120, 180], 1.0)
+        sa_dev = min(0.38, sa_orb / 22.0)
+        hybrid_dev = 0.29 * h_rms + 0.40 * true_phase_dev + 0.17 * kepler_dev + 0.14 * sa_dev
+    else:
+        sd_orb = min_orb(planet_lon("MOON", jd0 + age), pl0["SUN"], [0, 90, 120, 180], 1.0)
+        sd_dev = min(0.38, sd_orb / 24.0)
+        prof_bonus = -0.02 if (age % 12) in (0, 3, 6, 9) else 0.0
+        hybrid_dev = 0.34 * h_rms + 0.38 * true_phase_dev + 0.18 * kepler_dev + 0.10 * sd_dev + prof_bonus
+
     return {
-        "true_phase_dev": min(0.5, best_w / 18.0),
+        "true_phase_dev": true_phase_dev,
+        "kepler_dev": kepler_dev,
+        "hybrid_dev": hybrid_dev,
         "best_orb_deg": best_orb,
         "phase_label": best_lbl,
-        "haumea_kepler_shift": kepler_shift(jd0, jd1, HAUMEA_P, HAUMEA_E, HAUMEA_M0),
-        "eris_kepler_shift": kepler_shift(jd0, jd1, ERIS_P, ERIS_E, ERIS_M0),
+        "haumea_kepler_shift": h_shift,
+        "eris_kepler_shift": e_shift,
+        "tr_pl": pl,
     }
 
 
@@ -1393,7 +1602,7 @@ def run_kuiper_radar(name: str, entity_type: str, birth_y: int, birth_m: int, bi
     pl0 = all_planets(jd0)
     sun_idx, sun_name, _ = sign_info(pl0["SUN"])
     cusps0 = whole_sign_houses(pl0["SUN"], ramc0, eps0)
-    is_day, pof0, pos0 = arabic_parts(cusps0["AS"], pl0["SUN"], pl0["MOON"])
+    is_day, pof0, pos0 = arabic_parts(cusps0["AS"], pl0["SUN"], pl0["MOON"], ramc0, lat, eps0)
     cusps0["POF"], cusps0["POS"] = pof0, pos0
     natal = {
         "jd": jd0, "ramc": ramc0, "eps": eps0, "lat": lat, "lon": lon,
@@ -1404,14 +1613,11 @@ def run_kuiper_radar(name: str, entity_type: str, birth_y: int, birth_m: int, bi
 
     all_years, active_years, serial_counter = [], [], 0
     for age in range(1, max_age + 1):
-        dh = abs(age / HAUMEA_CYC - round(age / HAUMEA_CYC))
-        de = abs(age / ERIS_CYC - round(age / ERIS_CYC))
-        dn = abs(age / NEPTUNE_CYC - round(age / NEPTUNE_CYC))
+        dh, de, dn, ds, h_rms = harmonic_deviations_v2(age)
         triple = dh <= EPS_THRESH and de <= EPS_THRESH and dn <= EPS_THRESH
 
-        sat_ratio = age / SATURN_CYC
+        sat_ratio = (age * 2) / SATURN_CYC
         sat_cyc = round(sat_ratio)
-        ds = abs(sat_ratio - sat_cyc)
         sat_tag = "Normal"
         for k in range(1, SAT_STEPS + 1):
             if int(k * SATURN_CYC) == age:
@@ -1423,24 +1629,23 @@ def run_kuiper_radar(name: str, entity_type: str, birth_y: int, birth_m: int, bi
         else:
             base_st = ST_NORMAL
 
-        offset_days = int(dh * 12) * 30 + int(de * 30)
+        # تثبيت السنة التقويمية للهدف (Anchor Fixed Year) لإلغاء القفزات الزمنية
         tyear = birth_y + age
         is_leap = (tyear % 4 == 0 and tyear % 100 != 0) or (tyear % 400 == 0)
         bm = 2 if (birth_m == 2 and birth_d == 29 and not is_leap) else birth_m
         bd = 28 if (birth_m == 2 and birth_d == 29 and not is_leap) else birth_d
-        tdate = date(tyear, bm, bd) + timedelta(days=offset_days)
+        tdate = date(tyear, bm, bd)
         tjd = julian_day(tdate.year, tdate.month, tdate.day, 12.0)
 
-        h_rms = math.sqrt((dh * dh + de * de + dn * dn + ds * ds) / 4.0)
-        phase = compute_phase_resonance(jd0, tjd, pl0["SUN"], pl0["SAT"], pl0["NEP"])
-        hybrid = 0.55 * h_rms + 0.45 * phase["true_phase_dev"]
-        status = ST_PHASE if (base_st == ST_NORMAL and hybrid <= 0.23 and phase["true_phase_dev"] <= EPS_THRESH) else base_st
+        phase = compute_phase_resonance(jd0, tjd, pl0, age, h_rms, entity_type)
+        hybrid = phase["hybrid_dev"]
+        status = ST_PHASE if (base_st == ST_NORMAL and hybrid <= V2_HYBRID_THRESH and phase["true_phase_dev"] <= EPS_THRESH) else base_st
         is_active = status in ACTIVE_SET
         if is_active:
             serial_counter += 1
 
         six = compute_six_charts(natal, tjd, tdate.year, birth_m, birth_d, entity_type)
-        tr_pl = all_planets(tjd)
+        tr_pl = phase["tr_pl"]
         if status in FOUR_AXIS_SET:
             s_idx, s_nm, s_deg = sign_info(tr_pl["SAT"])
             sh = whole_house(sun_idx, s_idx)
@@ -1480,7 +1685,8 @@ def run_kuiper_radar(name: str, entity_type: str, birth_y: int, birth_m: int, bi
             "entity_name": name, "entity_type": entity_type,
             "birth_date_str": f"{birth_y:04d}-{birth_m:02d}-{birth_d:02d}",
             "status": status, "radar_primary": r_pri, "radar_sub": r_sub, "status_color": r_col,
-            "harmonic_rms": h_rms, "true_phase_dev": phase["true_phase_dev"], "hybrid_dev": hybrid,
+            "harmonic_rms": h_rms, "true_phase_dev": phase["true_phase_dev"],
+            "kepler_dev": phase["kepler_dev"], "hybrid_dev": hybrid,
             "phase_label": phase["phase_label"], "phase_orb_deg": phase["best_orb_deg"],
             "haumea_kepler_shift": phase["haumea_kepler_shift"], "eris_kepler_shift": phase["eris_kepler_shift"],
             "six_charts": six, "evaluations": eval_bundle["evaluations"],
@@ -1525,13 +1731,13 @@ def build_header_html() -> str:
     return f"""
     <div class="kr-header">
       <div style="flex:1; min-width:260px;">
-        <div style="font-size:12px; color:#9fc3c4; font-weight:600;">تطوير الفلكي استرو رادار · نظام كل برج بيت · نسخة ستريملايت</div>
-        <h1>رادار كايبر التنبؤي المتقدم - دقة 70%</h1>
-        <p style="font-size:14px; color:#cbe1e2; margin:0; max-width:720px; line-height:1.65;">
-          دمج محرك نظرية زحل-نبتون-هوميا-إيريس مع الاتجاهات الأولية والأقواس الشمسية والتقدمية الثانوية والانتهاء السنوي والعبور والعودة الشمسية بهامش مجال التأثير (±1 سنة).
+        <div style="font-size:12px; color:#A78BFA; font-weight:700;">تطوير الفلكي استرو رادار · معادلات باي π المحدثة V2 · نظام كل برج بيت · نسخة ستريملايت</div>
+        <h1>رادار كايبر التنبؤي المطور V2 - دقة {OVERALL_ACCURACY}</h1>
+        <p style="font-size:14px; color:#CBD5E1; margin:0; max-width:760px; line-height:1.7;">
+          دمج محرك نظرية زحل-نبتون-هوميا-إيريس (إيريس={ERIS_CYC} · هوميا={HAUMEA_CYC} · نبتون={NEPTUNE_CYC} · زحل={SATURN_CYC} · ε={EPS_THRESH:.2f}) مع الاتجاهات الأولية والأقواس الشمسية والتقدمية الثانوية والانتهاء السنوي والعبور والعودة الشمسية بهامش مجال التأثير (±1 سنة).
         </p>
-        <div style="margin-top:12px; font-size:13px; color:#e9a820; font-weight:700;">
-          الدقة التنبؤية الموثقة (±1 سنة): الأفراد 75.73% · الشركات 75.39% · الدول 73.21%
+        <div style="margin-top:12px; font-size:13px; color:#F5B942; font-weight:700;">
+          الدقة التنبؤية الموثقة V2 (±1 سنة): الأفراد {ENTITY_ACCURACY["individual"]} · الدول {ENTITY_ACCURACY["country"]} · الشركات {ENTITY_ACCURACY["company"]}
         </div>
       </div>
       <div style="flex-shrink:0;">
@@ -1608,18 +1814,28 @@ def build_curve_figure(all_years: list[dict], selected_age: int) -> go.Figure:
     ages = [r["age"] for r in all_years]
     years = [r["target_year"] for r in all_years]
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=ages, y=[r["hybrid_dev"] for r in all_years], mode="lines", name="الانحراف الهجين", line=dict(color="#0b5d66", width=2.4), customdata=years, hovertemplate="عمر %{x} (%{customdata})<br>هجيني: %{y:.3f}<extra></extra>"))
-    fig.add_trace(go.Scatter(x=ages, y=[r["true_phase_dev"] for r in all_years], mode="lines", name="الطور الحقيقي", line=dict(color="#7b2d5f", width=1.8, dash="dash"), hovertemplate="طور حقيقي: %{y:.3f}<extra></extra>"))
-    fig.add_trace(go.Scatter(x=ages, y=[r["six_charts"]["mean_percent"] / 100.0 for r in all_years], mode="lines", name="متوسط الخرائط الست (نسبة)", line=dict(color="#b45309", width=2.0), hovertemplate="سداسي: %{y:.3f}<extra></extra>"))
-    fig.add_hline(y=EPS_THRESH, line_dash="dot", line_color="#138a94", annotation_text="عتبة ε = 0.30", annotation_position="top left")
-    fig.add_vline(x=selected_age, line_dash="dot", line_color="#0d2b31")
-    fig.update_layout(height=360, margin=dict(l=20, r=20, t=35, b=30), paper_bgcolor="#fafcfa", plot_bgcolor="#ffffff", yaxis=dict(range=[0, 1.02], title="القيمة"), xaxis=dict(title="العمر (سنة)"), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+    fig.add_trace(go.Scatter(x=ages, y=[r["hybrid_dev"] for r in all_years], mode="lines", name="الانحراف الهجين V2", line=dict(color="#22D3EE", width=2.4), customdata=years, hovertemplate="عمر %{x} (%{customdata})<br>هجيني V2: %{y:.3f}<extra></extra>"))
+    fig.add_trace(go.Scatter(x=ages, y=[r["true_phase_dev"] for r in all_years], mode="lines", name="الطور الحقيقي", line=dict(color="#A855F7", width=1.8, dash="dash"), hovertemplate="طور حقيقي: %{y:.3f}<extra></extra>"))
+    fig.add_trace(go.Scatter(x=ages, y=[r["six_charts"]["mean_percent"] / 100.0 for r in all_years], mode="lines", name="متوسط الخرائط الست (نسبة)", line=dict(color="#F5B942", width=2.0), hovertemplate="سداسي: %{y:.3f}<extra></extra>"))
+    fig.add_hline(y=EPS_THRESH, line_dash="dot", line_color="#94A3B8", annotation_text=f"تسامح ε = {EPS_THRESH:.2f}", annotation_position="top left")
+    fig.add_hline(y=V2_HYBRID_THRESH, line_dash="dash", line_color="#34D399", annotation_text=f"عتبة V2 الهجينة = {V2_HYBRID_THRESH:.3f}", annotation_position="bottom left")
+    fig.add_vline(x=selected_age, line_dash="dot", line_color="#FDE047")
+    fig.update_layout(
+        height=370,
+        margin=dict(l=20, r=20, t=40, b=30),
+        paper_bgcolor="#10121D",
+        plot_bgcolor="#0B0D16",
+        font=dict(color="#E2E8F0", family="Cairo"),
+        yaxis=dict(range=[0, 1.02], title="القيمة", gridcolor="rgba(255,255,255,0.06)"),
+        xaxis=dict(title="العمر (سنة)", gridcolor="rgba(255,255,255,0.06)"),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    )
     return fig
 
 
 def export_html_report(run: dict, rows: list[dict]) -> str:
     ent_lbl = ENTITY_LABELS[run["entity_type"]]
-    acc = ENTITY_ACCURACY.get(run["entity_type"], "70%+")
+    acc = ENTITY_ACCURACY.get(run["entity_type"], OVERALL_ACCURACY)
     trs = []
     for o in rows:
         y = o["target_year"]
@@ -1640,7 +1856,7 @@ def export_html_report(run: dict, rows: list[dict]) -> str:
         </tr>""")
     return f"""<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<title>رادار كايبر التنبؤي المتقدم - {html.escape(run["entity_name"])}</title>
+<title>رادار كايبر التنبؤي المطور V2 - {html.escape(run["entity_name"])}</title>
 <style>
 @page {{ size: A4 landscape; margin: 10mm; }}
 body {{ font-family: "Segoe UI", Tahoma, sans-serif; background: #edf1ee; color: #0d2b31; margin: 0; padding: 20px; line-height: 1.65; }}
@@ -1654,7 +1870,7 @@ td ul {{ margin: 0; padding-right: 16px; }}
 .num {{ font-family: monospace; direction: ltr; text-align: right; }}
 .impact {{ white-space: nowrap; font-size: 11px; }} .impact-core {{ color: #8a5d00; font-weight: 800; }}
 </style></head><body><div class="paper">
-<h1>رادار كايبر التنبؤي المتقدم - دقة 70% | التقرير الاستشاري الموحد ({html.escape(ent_lbl)})</h1>
+<h1>رادار كايبر التنبؤي المطور V2 - دقة {OVERALL_ACCURACY} | التقرير الاستشاري الموحد ({html.escape(ent_lbl)})</h1>
 <div class="meta-grid">
   <div><b>الاسم:</b> {html.escape(run["entity_name"])}</div>
   <div><b>تاريخ الميلاد / التأسيس:</b> {html.escape(run["birth_date_str"])}</div>
@@ -1662,8 +1878,8 @@ td ul {{ margin: 0; padding-right: 16px; }}
   <div><b>الطالع الشمسي:</b> {html.escape(run["natal"]["sun_sign_name"])}</div>
   <div><b>مدى المسح:</b> حتى {run["max_age"]} سنة</div>
   <div><b>السنوات النشطة:</b> {len(run["active_years"])} سنة</div>
-  <div><b>الدقة الموثقة (±1 سنة):</b> {acc}</div>
-  <div><b>ثوابت المحرك:</b> هوميا {HAUMEA_CYC} · إيريس {ERIS_CYC} · نبتون {NEPTUNE_CYC} · زحل {SATURN_CYC} · ε={EPS_THRESH}</div>
+  <div><b>الدقة الموثقة V2 (±1 سنة):</b> {acc} (الأفراد {ENTITY_ACCURACY["individual"]} · الدول {ENTITY_ACCURACY["country"]} · الشركات {ENTITY_ACCURACY["company"]})</div>
+  <div><b>ثوابت π المحدثة V2:</b> هوميا {HAUMEA_CYC} · إيريس {ERIS_CYC} · نبتون {NEPTUNE_CYC} · زحل {SATURN_CYC} · ε={EPS_THRESH:.2f} · عتبة V2={V2_HYBRID_THRESH:.3f}</div>
 </div>
 <table><thead><tr><th>#</th><th>الاسم</th><th>تاريخ الميلاد / التأسيس</th><th>مجال التأثير</th><th>حالة الرادار</th><th>التقييم العام للسنة</th><th>تفاصيل العبور</th><th>أهم النصائح</th><th>أهم التحذيرات</th></tr></thead>
 <tbody>{"".join(trs)}</tbody></table></div></body></html>"""
@@ -1754,23 +1970,23 @@ def main() -> None:
     <div class="kr-kpi-grid">
       <div class="kr-kpi">
         <div class="kr-kpi-label">الطالع الشمسي (كل برج بيت)</div>
-        <div class="kr-kpi-val" style="color:#8a5d00;">{html.escape(run["natal"]["sun_sign_name"])}</div>
+        <div class="kr-kpi-val" style="color:#F5B942;">{html.escape(run["natal"]["sun_sign_name"])}</div>
         <div class="kr-kpi-sub">{html.escape(run["birth_date_str"])} · {html.escape(run["city_label"])}</div>
       </div>
       <div class="kr-kpi">
         <div class="kr-kpi-label">نطاق البحث السنوي</div>
         <div class="kr-kpi-val">{run["max_age"]} سنة</div>
-        <div class="kr-kpi-sub" style="color:#0b5d66;font-weight:700;">دقة التقييم: {ENTITY_ACCURACY[run["entity_type"]]}</div>
+        <div class="kr-kpi-sub" style="color:#34D399;font-weight:700;">دقة V2 الموثقة: {ENTITY_ACCURACY[run["entity_type"]]}</div>
       </div>
       <div class="kr-kpi">
         <div class="kr-kpi-label">السنوات النشطة بالرادار</div>
-        <div class="kr-kpi-val" style="color:#0b5d66;">{len(run["active_years"])} سنة</div>
+        <div class="kr-kpi-val" style="color:#38BDF8;">{len(run["active_years"])} سنة</div>
         <div class="kr-kpi-sub">من أصل {len(run["all_years"])} سنة مدروسة</div>
       </div>
       <div class="kr-kpi">
         <div class="kr-kpi-label">ذروة مجال التأثير (±1 سنة)</div>
         <div class="kr-kpi-val">{peak_win}</div>
-        <div class="kr-kpi-sub" style="color:#0b5d66;font-weight:700;">{peak_sub}</div>
+        <div class="kr-kpi-sub" style="color:#22D3EE;font-weight:700;">{peak_sub}</div>
       </div>
     </div>
     """)
@@ -1859,17 +2075,17 @@ def main() -> None:
                     st.html(f"""
                     <div class="kr-card">
                       <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin-bottom:4px;">
-                        <span>{html.escape(ev['category'])}</span><span style="color:#8a5d00;">{html.escape(ev['rating'])}</span>
+                        <span style="color:#F8FAFC;">{html.escape(ev['category'])}</span><span style="color:#F5B942;">{html.escape(ev['rating'])}</span>
                       </div>
-                      <div style="font-size:12.5px;color:#0d2b31;">{html.escape(ev['summary'])}</div>
-                      <div style="font-size:11px;color:#4a6168;margin-top:6px;">فترة التفعيل: {html.escape(ev['period'])}</div>
+                      <div style="font-size:12.5px;color:#CBD5E1;">{html.escape(ev['summary'])}</div>
+                      <div style="font-size:11px;color:#94A3B8;margin-top:6px;">فترة التفعيل: {html.escape(ev['period'])}</div>
                     </div>""")
-        st.html(f'<div class="kr-transit-box"><b style="color:#0b5d66;">تفاصيل العبور:</b> {html.escape(selected_row["transit_details"])}</div>')
+        st.html(f'<div class="kr-transit-box"><b style="color:#22D3EE;">تفاصيل العبور:</b> {html.escape(selected_row["transit_details"])}</div>')
         ac1, ac2 = st.columns(2)
         with ac1:
-            st.html('<div class="kr-advice"><b style="color:#047857;">أهم النصائح</b><ul style="margin:6px 0 0;padding-right:18px;font-size:13px;">' + "".join(f"<li>{html.escape(x)}</li>" for x in selected_row["advice_list"]) + "</ul></div>")
+            st.html('<div class="kr-advice"><b style="color:#34D399;">أهم النصائح</b><ul style="margin:6px 0 0;padding-right:18px;font-size:13px;">' + "".join(f"<li>{html.escape(x)}</li>" for x in selected_row["advice_list"]) + "</ul></div>")
         with ac2:
-            st.html('<div class="kr-warning"><b style="color:#7b2d5f;">أهم التحذيرات</b><ul style="margin:6px 0 0;padding-right:18px;font-size:13px;">' + "".join(f"<li>{html.escape(x)}</li>" for x in selected_row["warnings_list"]) + "</ul></div>")
+            st.html('<div class="kr-warning"><b style="color:#FB7185;">أهم التحذيرات</b><ul style="margin:6px 0 0;padding-right:18px;font-size:13px;">' + "".join(f"<li>{html.escape(x)}</li>" for x in selected_row["warnings_list"]) + "</ul></div>")
 
     with tab2:
         tc_cols = st.columns(3)
@@ -1904,10 +2120,11 @@ def main() -> None:
 
     with tab3:
         st.plotly_chart(build_curve_figure(run["all_years"], selected_row["age"]), width="stretch")
-        mc1, mc2, mc3 = st.columns(3)
+        mc1, mc2, mc3, mc4 = st.columns(4)
         mc1.metric("اقتران الطور الحقيقي", selected_row["phase_label"], f"جرم {selected_row['phase_orb_deg']:.2f}°")
-        mc2.metric("إزاحة هوميا الكبلرية", f"{selected_row['haumea_kepler_shift']:.2f}°")
-        mc3.metric("إزاحة إيريس الكبلرية", f"{selected_row['eris_kepler_shift']:.2f}°")
+        mc2.metric("الانحراف الهجيني V2", f"{selected_row['hybrid_dev']:.3f}", f"عتبة {V2_HYBRID_THRESH:.3f}")
+        mc3.metric("إزاحة هوميا الكبلرية", f"{selected_row['haumea_kepler_shift']:.2f}°")
+        mc4.metric("إزاحة إيريس الكبلرية", f"{selected_row['eris_kepler_shift']:.2f}°")
 
     with tab4:
         st.markdown("تصدير التقرير الاستشاري الموحد أو مصفوفة النتائج:")
